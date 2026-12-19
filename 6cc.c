@@ -91,9 +91,10 @@ Token *tokenize(char *p){
     
       error("トークナイズできません");
       
-      new_token(TK_EOF, cur, p);
-      return head.next;
+      
   }
+  new_token(TK_EOF, cur, p);
+  return head.next;
 }
 int main(int argc, char **argv){
 	if(argc != 2){
