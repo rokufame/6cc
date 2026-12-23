@@ -43,6 +43,14 @@ bool consume(char op){
   return true;
 }
 
+//次のトークンが期待している記号のときには、トークンを１つよみ勧めて真を返す。それ以外の場合はエラーを報告する。
+void expect(char op){
+  if (token->kind != TK_RESERVED || token->str[0] != op)
+    error("'%c'ではありません", op);
+    token = token->next;
+}
+
+
 //次のトークンが数値の場合、トークンを１つ読み進めてその数値を返す。それ以外の場合にはエラーを報告する。
 int expect_number(){
   if(token->kind != TK_NUM)
@@ -52,7 +60,7 @@ int expect_number(){
   return val;
 }
 
-bool at_eod(){
+bool at_eof(){
   return token->kind == TK_EOF;
 }
 
@@ -102,28 +110,36 @@ int main(int argc, char **argv){
 		return 1;
 	}
 
-	char *p = argv[1];
-
+      	//char *p = argv[1];
+      	//トークナイズする
+        token = tokenize(argv[1]);
+        
 	printf(".intel_syntax noprefix\n");
 	printf(".globl main\n");
 	printf("main:\n");
 	//printf("  mov rax, %d\n", atoi(argv[1]));
-	printf("  mov rax, %td\n", strtol(p, &p, 10));
+	//printf("  mov rax, %td\n", strtol(p, &p, 10));
+	printf("      mov rax, %d\n", expect_number());
 	
-	while(*p){
-		if(*p == '+'){
-			p++;
-			printf("	add rax, %ld\n", strtol(p, &p, 10));
+	//while(*p){
+	while(!at_eof()){
+	        //if(*p == '+'){
+		if(consume('+')){
+		        // p++;
+			//printf("	add rax, %ld\n", strtol(p, &p, 10));
+			printf("      add rax, %d\n", expect_number());
 			continue;
 		}
-		if(*p == '-'){
-                        p++;
-                        printf("        sub rax, %ld\n", strtol(p, &p, 10));
-                        continue;
-                }
+		//if(*p == '-'){
+		expect('-');
+		printf("        sub rax, %d\n", expect_number());
+                        //p++;
+                        //printf("        sub rax, %ld\n", strtol(p, &p, 10));
+                        //continue;
+                //}
 
-		fprintf(stderr, "予期しない文字です: '%c'\n", *p);
-		return 1;
+		//fprintf(stderr, "予期しない文字です: '%c'\n", *p);
+		//return 1;
 	}
 
 	printf("  ret\n");
