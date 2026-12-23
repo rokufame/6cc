@@ -1,7 +1,7 @@
 .intel_syntax noprefix
 .globl main
 main:
-      mov rax, 12
-      add rax, 34
-        sub rax, 5
+      mov rax, 5
+      sub rax, 3
+      sub rax, 1
   ret

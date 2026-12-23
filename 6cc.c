@@ -25,15 +25,33 @@ struct Token{
 //現在着目しているトークン
 Token *token;
 
-//エラーを報告するための関数
-//printfと同じ引数を取る
-void error(char *fmt, ...){
+//入力プログラム　場所本当にここでいいのかな？user_inputとerror_at
+char *user_input;
+
+//エラー箇所を報告する
+void error_at(char *loc, char *fmt, ...){
   va_list ap;
   va_start(ap, fmt);
+
+  int pos = loc - user_input;
+  fprintf(stderr, "%s\n", user_input);
+  fprintf(stderr, "%*s", pos, " ");//pos個の空白を出力
+  fprintf(stderr, "^ ");
   vfprintf(stderr, fmt, ap);
   fprintf(stderr, "\n");
   exit(1);
 }
+
+
+//エラーを報告するための関数
+//printfと同じ引数を取る
+//void error(char *fmt, ...){
+//  va_list ap;
+//  va_start(ap, fmt);
+//  vfprintf(stderr, fmt, ap);
+//  fprintf(stderr, "\n");
+//  exit(1);
+//}
 
 //次のトークンが期待している記号のときには、トークンを１つよみ勧めて真を返す。それ以外の場合は偽を返す。
 bool consume(char op){
@@ -46,7 +64,7 @@ bool consume(char op){
 //次のトークンが期待している記号のときには、トークンを１つよみ勧めて真を返す。それ以外の場合はエラーを報告する。
 void expect(char op){
   if (token->kind != TK_RESERVED || token->str[0] != op)
-    error("'%c'ではありません", op);
+    error_at(token->str, "'%c'ではありません", op);
     token = token->next;
 }
 
@@ -54,7 +72,7 @@ void expect(char op){
 //次のトークンが数値の場合、トークンを１つ読み進めてその数値を返す。それ以外の場合にはエラーを報告する。
 int expect_number(){
   if(token->kind != TK_NUM)
-    error("数ではありません");
+    error_at(token->str, "数ではありません");
   int val = token->val;
   token = token->next;
   return val;
@@ -63,6 +81,8 @@ int expect_number(){
 bool at_eof(){
   return token->kind == TK_EOF;
 }
+
+
 
 //新しいトークンを作成してcurに繋げる
 Token *new_token(TokenKind kind, Token *cur, char *str){
@@ -97,7 +117,7 @@ Token *tokenize(char *p){
       continue;
     }
     
-      error("トークナイズできません");
+    error_at(p, "トークナイズできません");
       
       
   }
@@ -111,6 +131,7 @@ int main(int argc, char **argv){
 	}
 
       	//char *p = argv[1];
+      	user_input = argv[1];
       	//トークナイズする
         token = tokenize(argv[1]);
         
@@ -132,7 +153,7 @@ int main(int argc, char **argv){
 		}
 		//if(*p == '-'){
 		expect('-');
-		printf("        sub rax, %d\n", expect_number());
+		printf("      sub rax, %d\n", expect_number());
                         //p++;
                         //printf("        sub rax, %ld\n", strtol(p, &p, 10));
                         //continue;
